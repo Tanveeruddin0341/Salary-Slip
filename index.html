@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Global Scrap Trading Company - Secure System</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        
+        /* Login & Recovery Screen */
+        #loginOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #1a73e8; display: flex; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .login-box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 350px; text-align: center; }
+        .login-box h2 { color: #1a73e8; margin-bottom: 20px; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn-login { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+        .forgot-link { color: #1a73e8; cursor: pointer; font-size: 13px; text-decoration: underline; }
+
+        /* Dashboard & Content */
+        #mainContent { display: none; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .company-header { text-align: center; border-bottom: 2px solid #1a73e8; padding-bottom: 15px; margin-bottom: 20px; position: relative; }
+        .company-header h1 { color: #1a73e8; margin: 0; text-transform: uppercase; }
+        .logout-link { position: absolute; top: 0; right: 0; color: #dc3545; cursor: pointer; font-weight: bold; }
+
+        .section-title { background: #1a73e8; color: white; padding: 10px 15px; margin-top: 25px; border-radius: 5px; font-weight: bold; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; background: #f9f9f9; padding: 20px; border-radius: 8px; margin-top: 10px; border: 1px solid #eee; }
+        input { padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; outline: none; }
+        
+        .btn { padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-save { background: #28a745; color: white; width: 100%; grid-column: span 3; margin-top: 10px; font-size: 16px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        table, th, td { border: 1px solid #eee; padding: 12px; text-align: left; }
+        th { background: #f8f9fa; color: #333; font-weight: 600; }
+        
+        .btn-print { background: #17a2b8; color: white; padding: 6px 12px; font-size: 12px; }
+        .btn-delete { background: #dc3545; color: white; padding: 6px 12px; font-size: 12px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            #printableSlip { display: block !important; }
+            body { background: white; padding: 0; }
+        }
+        
+        #printableSlip { display: none; }
+        .slip-box { border: 2px solid #000; padding: 30px; width: 700px; margin: auto; }
+        .slip-header { text-align: center; border-bottom: 2px solid #333; margin-bottom: 20px; }
+        .sig-line { border-top: 1px solid #000; width: 200px; text-align: center; padding-top: 5px; margin-top: 40px;}
+    </style>
+</head>
+<body>
+
+<!-- LOGIN & RECOVERY SCREEN -->
+<div id="loginOverlay" class="no-print">
+    <!-- Login Form -->
+    <div class="login-box" id="loginBox">
+        <h2>Global Scrap Login</h2>
+        <input type="text" id="userInput" placeholder="Username">
+        <input type="password" id="passInput" placeholder="Password">
+        <button class="btn-login" onclick="checkLogin()">Login System</button><br>
+        <span class="forgot-link" onclick="showRecovery()">Forgot Password?</span>
+        <p id="loginError" style="color:red; font-size:12px; display:none;">Ghalat Username ya Password!</p>
+    </div>
+
+    <!-- Recovery Form (Hidden by default) -->
+    <div class="login-box" id="recoveryBox" style="display:none;">
+        <h2>Reset Password</h2>
+        <p style="font-size:12px; color:#666;">Enter Recovery Code (Default: 196900)</p>
+        <input type="text" id="recoveryCodeInput" placeholder="Enter Recovery Code">
+        <input type="password" id="newPassInput" placeholder="Enter New Password">
+        <button class="btn-login" style="background:#1a73e8;" onclick="resetPassword()">Update Password</button><br>
+        <span class="forgot-link" onclick="showLogin()">Back to Login</span>
+    </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="mainContent">
+    <div class="container no-print">
+        <div class="company-header">
+            <span class="logout-link" onclick="logout()">Logout</span>
+            <h1>Global Scrap Trading Company</h1>
+            <p>Abu Dhabi, UAE | Contact: +923000196900</p>
+        </div>
+        
+        <div class="section-title">Register New Employee & Salary</div>
+        <div class="form-grid">
+            <input type="text" id="empId" placeholder="Employee ID">
+            <input type="text" id="empName" placeholder="Full Employee Name">
+            <input type="text" id="designation" placeholder="Job Title / Designation">
+            <input type="number" id="basicSalary" placeholder="Basic Salary (Rs.)">
+            <input type="number" id="allowance" placeholder="Total Allowances (Rs.)">
+            <input type="date" id="salaryDate">
+            <button class="btn btn-save" onclick="saveData()">Save Employee Record</button>
+        </div>
+
+        <div class="section-title">Track Records</div>
+        <div style="margin:15px 0; display:flex; gap:10px;">
+            <input type="text" id="traceId" style="flex:1" placeholder="Search by ID...">
+            <button class="btn" style="background:#1a73e8; color:white;" onclick="traceHistory()">Search</button>
+            <button class="btn" style="background:#6c757d; color:white;" onclick="renderTable(employees)">All Records</button>
+        </div>
+
+        <table id="empTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Net Salary</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PAYSLIP (PRINT VIEW) -->
+<div id="printableSlip">
+    <div class="slip-box">
+        <div class="slip-header">
+            <h2 style="margin:0;">GLOBAL SCRAP TRADING COMPANY</h2>
+            <p>Abu Dhabi, UAE | +923000196900</p>
+            <h3>Employee Pay Slip</h3>
+        </div>
+        <p><b>ID:</b> <span id="pId"></span> | <b>Name:</b> <span id="pName"></span></p>
+        <p><b>Job:</b> <span id="pDes"></span> | <b>Date:</b> <span id="pDate"></span></p>
+        <hr>
+        <table style="width:100%">
+            <tr><td>Basic Salary</td><td id="pBasic"></td></tr>
+            <tr><td>Allowances</td><td id="pAllow"></td></tr>
+            <tr><td>Tax (5%)</td><td id="pTax"></td></tr>
+            <tr style="font-weight:bold; background:#eee;"><td>NET PAYABLE</td><td id="pNet"></td></tr>
+        </table>
+        <div style="display:flex; justify-content:space-between;">
+            <div class="sig-line">Employer Signature</div>
+            <div class="sig-line">Employee Signature</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- AUTHENTICATION LOGIC ---
+    const RECOVERY_CODE = "196900"; // Secret Code to reset password
+
+    function checkLogin() {
+        const user = document.getElementById('userInput').value;
+        const pass = document.getElementById('passInput').value;
+        const storedPass = localStorage.getItem('sysPass') || "global786";
+
+        if(user === "admin" && pass === storedPass) {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            sessionStorage.setItem('isLoggedIn', 'true');
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+        }
+    }
+
+    function showRecovery() {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('recoveryBox').style.display = 'block';
+    }
+
+    function showLogin() {
+        document.getElementById('recoveryBox').style.display = 'none';
+        document.getElementById('loginBox').style.display = 'block';
+    }
+
+    function resetPassword() {
+        const code = document.getElementById('recoveryCodeInput').value;
+        const newPass = document.getElementById('newPassInput').value;
+
+        if(code === RECOVERY_CODE) {
+            if(newPass.length < 4) { alert("Password kam se kam 4 harfon ka hona chahiye!"); return; }
+            localStorage.setItem('sysPass', newPass);
+            alert("✅ Password Tabdeel ho gaya hai! Ab naye password se login karen.");
+            showLogin();
+        } else {
+            alert("❌ Ghalat Recovery Code!");
+        }
+    }
+
+    function logout() {
+        sessionStorage.removeItem('isLoggedIn');
+        location.reload();
+    }
+
+    if(sessionStorage.getItem('isLoggedIn') === 'true') {
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+    }
+
+    // --- DATA MANAGEMENT ---
+    let employees = JSON.parse(localStorage.getItem('salaryData')) || [];
+
+    function saveData() {
+        const id = document.getElementById('empId').value.trim();
+        if(employees.some(e => e.id === id)) return alert("ID Duplicate hai!");
+
+        const emp = {
+            id: id,
+            name: document.getElementById('empName').value.trim(),
+            des: document.getElementById('designation').value.trim(),
+            basic: parseFloat(document.getElementById('basicSalary').value || 0),
+            allow: parseFloat(document.getElementById('allowance').value || 0),
+            date: document.getElementById('salaryDate').value
+        };
+
+        if(!emp.id || !emp.name) return alert("ID aur Name lazmi hai!");
+        employees.push(emp);
+        localStorage.setItem('salaryData', JSON.stringify(employees));
+        renderTable(employees);
+        ['empId','empName','designation','basicSalary','allowance','salaryDate'].forEach(i=>document.getElementById(i).value='');
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        data.forEach((emp, index) => {
+            const net = (emp.basic + emp.allow) * 0.95;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${emp.id}</td>
+                    <td>${emp.name}</td>
+                    <td>${emp.des}</td>
+                    <td>Rs. ${net.toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-print" onclick="printSlip('${emp.id}')">Print</button>
+                        <button class="btn btn-delete" onclick="deleteEmp(${index})">Delete</button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function traceHistory() {
+        const sid = document.getElementById('traceId').value.trim();
+        const res = employees.filter(e => e.id === sid);
+        renderTable(res);
+    }
+
+    function printSlip(id) {
+        const emp = employees.find(e => e.id === id);
+        if(!emp) return;
+        const tax = emp.basic * 0.05;
+        document.getElementById('pId').innerText = emp.id;
+        document.getElementById('pName').innerText = emp.name;
+        document.getElementById('pDes').innerText = emp.des;
+        document.getElementById('pDate').innerText = emp.date;
+        document.getElementById('pBasic').innerText = emp.basic.toLocaleString();
+        document.getElementById('pAllow').innerText = emp.allow.toLocaleString();
+        document.getElementById('pTax').innerText = tax.toLocaleString();
+        document.getElementById('pNet').innerText = (emp.basic + emp.allow - tax).toLocaleString();
+        window.print();
+    }
+
+    function deleteEmp(idx) {
+        if(confirm("Delete karen?")) {
+            employees.splice(idx, 1);
+            localStorage.setItem('salaryData', JSON.stringify(employees));
+            renderTable(employees);
+        }
+    }
+
+    renderTable(employees);
+</script>
+</body>
+</html>
